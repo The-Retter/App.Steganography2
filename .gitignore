@@ -1,0 +1,10 @@
+﻿# Java + Gradle + IntelliJ
+*.class
+*.jar
+.gradle/
+build/
+.idea/
+*.iml
+out/
+logs/
+*.log
