@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.steganography'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Logging с log4j
+    implementation 'org.apache.logging.log4j:log4j-core:2.21.0'
+    implementation 'org.apache.logging.log4j:log4j-api:2.21.0'
+
+    // JUnit для тестов
+    testImplementation 'junit:junit:4.13.2'
+}
+
+application {
+    mainClass = 'com.steganography.Main'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+// Стандартный JAR
+jar {
+    manifest {
+        attributes(
+                'Main-Class': 'com.steganography.Main',
+                'Implementation-Version': version
+        )
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    archiveFileName = 'SteganographyApp.jar'
+}
+
+// FAT JAR (со всеми зависимостями)
+tasks.register('fatJar', Jar) {
+    archiveBaseName = 'SteganographyApp'
+    archiveVersion = '1.0'
+    archiveAppendix = 'all'
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+    manifest {
+        attributes(
+                'Main-Class': 'com.steganography.Main'
+        )
+    }
+
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+
+    from sourceSets.main.output
+}
